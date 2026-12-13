@@ -3,6 +3,7 @@ layout: post
 title: "Anyagkalkulátor: köbméter, súly és ár egy helyen"
 summary: "Egy kis böngészős segéd, ami fánál, fémnél és 3D nyomtatásnál is kiszámolja, mennyi anyag kell és mennyibe kerül."
 tags: [Eszközök, Fa, 3D nyomtatás, FreeCAD]
+tool: /eszkozok/anyagkalkulator/
 ---
 Barkácsolásnál mindig ugyanaz a kérdés: **mennyi anyag kell, mennyit nyom, és mennyibe fog kerülni?** Erre készült az Anyagkalkulátor.
 
@@ -16,4 +17,4 @@ Barkácsolásnál mindig ugyanaz a kérdés: **mennyi anyag kell, mennyit nyom, 
 
 Claude-dal közösen, egy délelőtt alatt: elmondtam, mire van szükségem, ő megírta, én kipróbáltam, és pár kör finomítás után kész lett.
 
-*(Ide jöhet egy képernyőkép a kalkulátorról.)*
+A kalkulátor itt az oldalon is fut, a fenti **Megnyitás** gombbal indul. Amit beírsz, azt a böngésződ megjegyzi.
