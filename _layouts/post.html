@@ -2,10 +2,11 @@
 layout: default
 ---
 <article class="post">
-  {% if page.cover %}<img class="cover" src="{{ page.cover | relative_url }}" alt="{{ page.title }}">{% endif %}
+  {% if page.model %}<model-viewer class="model" src="{{ page.model | relative_url }}" alt="{{ page.title }} 3D modell" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" touch-action="pan-y"></model-viewer><p class="meta">Húzd az egérrel vagy az ujjaddal a forgatáshoz, görgess a nagyításhoz.</p>{% elsif page.cover %}<img class="cover" src="{{ page.cover | relative_url }}" alt="{{ page.title }}">{% endif %}
   <p class="meta">{{ page.date | date: '%Y. %m. %d.' }}{% for t in page.tags %} · <a class="tag" href="{{ '/cimkek/' | relative_url }}#{{ t | slugify }}">{{ t }}</a>{% endfor %}</p>
   <h1>{{ page.title }}</h1>
   {% if page.summary %}<p class="lead">{{ page.summary }}</p>{% endif %}
+  {% if page.tool %}<p><a class="open" href="{{ page.tool | relative_url }}">▶ Megnyitás</a></p>{% endif %}
   {{ content }}
   {% if page.files %}<h2>Letöltések</h2><ul class="files">{% for f in page.files %}<li><a href="{{ f.path | relative_url }}" download>⬇ {{ f.name }}</a></li>{% endfor %}</ul>{% endif %}
   <p><a href="{{ '/' | relative_url }}">← Vissza a naplóhoz</a></p>

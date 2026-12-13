@@ -1,0 +1,433 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Anyagkalkulátor · Maker napló</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a workshop clipboard. Sticky tab bar, one column of "sheets" on a faint graph-paper ground; results set in mono like a cut list. */
+:root{
+  --bg:#EEF1EC; --grid:#DDE3DA; --sheet:#FFFFFF; --ink:#1C2420; --muted:#5F6B64; --line:#D3DAD2;
+  --pine:#2E6A4D; --pine-soft:#E2EEE7; --wood:#A8641A; --wood-soft:#F6EAD9; --danger:#B2382C;
+  --f-display:"Archivo",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141A17; --grid:#1D2521; --sheet:#1C2420; --ink:#E6ECE7; --muted:#9AA8A0; --line:#33403A;
+  --pine:#7CC3A0; --pine-soft:#22362C; --wood:#E3A65C; --wood-soft:#3A2C1B; --danger:#F08A7E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141A17; --grid:#1D2521; --sheet:#1C2420; --ink:#E6ECE7; --muted:#9AA8A0; --line:#33403A;
+  --pine:#7CC3A0; --pine-soft:#22362C; --wood:#E3A65C; --wood-soft:#3A2C1B; --danger:#F08A7E; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sheet)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sheet);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:800 20px/1.1 var(--f-display);margin:0;letter-spacing:-.01em;flex:1 1 auto}
+h1 small{display:block;font:400 12px var(--f-body);color:var(--muted);letter-spacing:0}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 14px var(--f-body);padding:8px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+main{display:grid;gap:16px;padding-top:18px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.sheet h2{font:700 16px/1.2 var(--f-display);margin:0 0 12px;text-wrap:balance}
+.sheet h2 .tag{font:500 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+input,select{font:500 15px var(--f-body);color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+input.num{font-family:var(--f-mono);text-align:right}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--pine);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.seg button{border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:500 14px var(--f-body);padding:7px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:var(--sheet)}
+.stack{display:grid;gap:12px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.hint code{font-family:var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
+.res{display:grid;gap:0;border-top:1px solid var(--line)}
+.res div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);align-items:baseline}
+.res dt{color:var(--muted);font-size:13.5px}
+.res dd{margin:0;font:500 17px var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.res .big dd{font-size:24px;color:var(--pine);font-weight:500}
+.print{background:var(--wood-soft);border-radius:10px;padding:14px;display:grid;gap:12px}
+.print h3{margin:0;font:700 14px var(--f-display);color:var(--wood)}
+.print .res dd{color:var(--ink)} .print .res .big dd{color:var(--wood)}
+.btn{border:1px solid var(--pine);background:var(--pine);color:var(--sheet);font:600 14px var(--f-body);padding:9px 14px;border-radius:8px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pine)}
+.btn.danger{border-color:var(--danger);background:transparent;color:var(--danger)}
+.btn.small{padding:6px 10px;font-size:13px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.addrow label.f{flex:1 1 180px}
+.toast{font-size:13px;color:var(--pine);min-height:1.2em}
+/* project */
+.projhead{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.projhead{grid-template-columns:1fr 1fr}.projhead .pname{grid-column:1/-1}}
+.example{background:var(--wood-soft);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:13.5px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.items{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.6fr) minmax(0,.9fr) 34px;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px}
+.item .vol{font:500 14px var(--f-mono);text-align:right;padding-bottom:9px;white-space:nowrap}
+.item .vol small{display:block;font:400 11px var(--f-body);color:var(--muted)}
+.item .fixed{grid-column:span 3;font-size:13px;color:var(--muted);padding-bottom:9px}
+.del{width:34px;height:38px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;cursor:pointer;font-size:18px;line-height:1}
+.del:hover{color:var(--danger);border-color:var(--danger)}
+@media (max-width:760px){
+  .item{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .item .c-name{grid-column:span 3}.item .c-mat{grid-column:span 3}
+  .item .c-w,.item .c-h,.item .c-l{grid-column:span 2}
+  .item .c-q{grid-column:span 2}.item .vol{grid-column:span 3}.item .del{grid-column:span 1;justify-self:end}
+  .item .fixed{grid-column:span 6}
+}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.totals{grid-template-columns:1fr 1fr}}
+.tot{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.tot span{display:block;font-size:12px;color:var(--muted);letter-spacing:.02em}
+.tot b{display:block;font:500 22px/1.2 var(--f-mono);font-variant-numeric:tabular-nums;margin-top:4px;word-break:break-word}
+.tot.hi{background:var(--pine-soft);border-color:transparent}.tot.hi b{color:var(--pine)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th{font:500 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right;font-family:var(--f-mono)}
+td input{max-width:130px;padding:5px 8px}
+.cut{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.cut li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--line)}
+.cut li b{font:600 14.5px var(--f-mono)}
+.cut li span{color:var(--muted);font-size:13.5px}
+.cut li em{font-style:normal;font:500 14px var(--f-mono);color:var(--wood)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.confirm{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:no-preference){.tabs button,.seg button,.btn{transition:background .15s,color .15s}}
+</style>
+
+<header class="top"><div class="wrap">
+  <a href="../../" style="font:600 13px var(--f-body);color:var(--pine);text-decoration:none">← Maker napló</a>
+  <h1>Anyagkalkulátor<small>térfogat, tömeg, anyagszükséglet</small></h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-part" aria-selected="false">Alkatrész</button>
+    <button role="tab" id="tab-proj" aria-selected="true">Projekt</button>
+  </div>
+</div></header>
+
+<div class="wrap">
+<main>
+
+<!-- ============ ALKATRÉSZ ============ -->
+<section id="view-part" hidden>
+  <div class="cols">
+    <div class="sheet stack">
+      <h2>Forma és méretek</h2>
+      <div class="seg" id="shapes"></div>
+      <div class="row" id="unitrow"></div>
+      <div class="row" id="dims"></div>
+      <p class="hint" id="shapehint"></p>
+      <div class="row">
+        <label class="f">Anyag<select id="mat"></select></label>
+        <label class="f" id="customwrap" hidden>Saját sűrűség (kg/m³)<input id="custom" class="num" inputmode="decimal"></label>
+        <label class="f">Darabszám<input id="qty" class="num" inputmode="numeric"></label>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="sheet">
+        <h2>Eredmény</h2>
+        <dl class="res" id="res" style="margin:0"></dl>
+        <div class="print" id="print" style="margin-top:14px">
+          <h3>3D nyomtatás</h3>
+          <div class="row">
+            <label class="f">Kitöltés (infill) %<input id="p-infill" class="num" inputmode="decimal"></label>
+            <label class="f">Falvastagság (mm)<input id="p-wall" class="num" inputmode="decimal"></label>
+            <label class="f">Szál átmérő (mm)<input id="p-dia" class="num" inputmode="decimal"></label>
+            <label class="f">Tekercs tömege (g)<input id="p-spoolg" class="num" inputmode="decimal"></label>
+            <label class="f">Tekercs ára (Ft)<input id="p-price" class="num" inputmode="decimal"></label>
+          </div>
+          <dl class="res" id="pres" style="margin:0"></dl>
+          <p class="hint">Becslés: a fal, az alja és a teteje tömör, a belseje a megadott kitöltéssel készül. A szeletelő program pontosabb, de nagyságrendre jó.</p>
+        </div>
+      </div>
+      <div class="sheet stack">
+        <h2>Hozzáadás a projekthez</h2>
+        <div class="addrow">
+          <label class="f">Megnevezés<input id="addname" placeholder="pl. tartókonzol"></label>
+          <button class="btn" id="addbtn">Hozzáadás</button>
+        </div>
+        <div class="toast" id="addtoast" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJEKT ============ -->
+<section id="view-proj" class="stack" style="gap:16px">
+  <div class="sheet stack">
+    <div class="projhead">
+      <label class="f pname">Projekt neve<input id="pname"></label>
+      <label class="f">Keresztmetszet<select id="xsunit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></label>
+      <label class="f">Hossz<select id="lenunit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></label>
+      <label class="f">Ráhagyás %<input id="waste" class="num" inputmode="decimal"></label>
+    </div>
+    <div class="example" id="examplebar" hidden>
+      <span>Ez egy <b>példa előtető</b>. Írd át a saját méreteidre, vagy kezdj üres listával.</span>
+      <button class="btn small ghost" id="clearex">Üres lista</button>
+    </div>
+    <div class="items" id="items"></div>
+    <div class="quick" id="quick"></div>
+  </div>
+
+  <div class="sheet stack">
+    <h2>Összesítés</h2>
+    <div class="totals" id="totals"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Anyag</th><th class="n">Nettó m³</th><th class="n">Ráhagyással m³</th><th class="n">Tömeg</th><th class="n">Ár (Ft/m³)</th><th class="n">Költség</th></tr></thead>
+      <tbody id="bymat"></tbody>
+    </table></div>
+    <p class="hint">A tömeg a kész szerkezeté (ráhagyás nélkül). A költség a ráhagyással megnövelt mennyiségből számol. Az árat írd át a telepi árra.</p>
+  </div>
+
+  <div class="sheet">
+    <h2>Vásárlási lista <span class="tag">keresztmetszet szerint</span></h2>
+    <ul class="cut" id="cut"></ul>
+  </div>
+
+  <div class="foot">
+    <span id="savestatus">Mentés…</span>
+    <span id="resetwrap"><button class="btn small danger" id="resetbtn">Projekt törlése</button></span>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+const MATS=[
+ {id:"fenyo",n:"Lucfenyő",g:"Fa",r:450},{id:"gl24",n:"Ragasztott fa (GL24h)",g:"Fa",r:450},{id:"erdei",n:"Erdeifenyő",g:"Fa",r:520},{id:"voros",n:"Vörösfenyő",g:"Fa",r:590},
+ {id:"tolgy",n:"Tölgy",g:"Fa",r:700},{id:"bukk",n:"Bükk",g:"Fa",r:720},{id:"akac",n:"Akác",g:"Fa",r:770},{id:"nyar",n:"Nyár",g:"Fa",r:450},
+ {id:"retegelt",n:"Rétegelt lemez",g:"Fa",r:600},{id:"osb",n:"OSB lap",g:"Fa",r:620},{id:"mdf",n:"MDF",g:"Fa",r:750},
+ {id:"alu",n:"Alumínium",g:"Fém",r:2700},{id:"acel",n:"Acél",g:"Fém",r:7850},{id:"inox",n:"Rozsdamentes acél",g:"Fém",r:7930},
+ {id:"rez",n:"Vörösréz",g:"Fém",r:8960},{id:"sarga",n:"Sárgaréz",g:"Fém",r:8500},
+ {id:"pla",n:"PLA",g:"3D nyomtatás",r:1240,p:1},{id:"petg",n:"PETG",g:"3D nyomtatás",r:1270,p:1},{id:"abs",n:"ABS",g:"3D nyomtatás",r:1040,p:1},
+ {id:"asa",n:"ASA",g:"3D nyomtatás",r:1070,p:1},{id:"tpu",n:"TPU",g:"3D nyomtatás",r:1210,p:1},{id:"nylon",n:"Nylon (PA)",g:"3D nyomtatás",r:1140,p:1},
+ {id:"beton",n:"Beton",g:"Egyéb",r:2400},{id:"uveg",n:"Üveg",g:"Egyéb",r:2500},{id:"custom",n:"Saját sűrűség…",g:"Egyéb",r:0}
+];
+const MAT=Object.fromEntries(MATS.map(m=>[m.id,m]));
+const UNIT={mm:1,cm:10,m:1000};
+const VUNIT={mm3:1,cm3:1e3,l:1e6,m3:1e9};
+const SHAPES=[
+ {id:"box",n:"Hasáb / gerenda",f:[["a","Szélesség"],["b","Magasság"],["L","Hossz"]]},
+ {id:"cyl",n:"Henger / rúd",f:[["d","Átmérő"],["L","Hossz"]]},
+ {id:"tube",n:"Cső",f:[["D","Külső átmérő"],["t","Falvastagság"],["L","Hossz"]]},
+ {id:"plate",n:"Lemez",f:[["a","Hosszúság"],["b","Szélesség"],["t","Vastagság"]]},
+ {id:"vol",n:"Kész térfogat",f:[]}
+];
+const QUICK=[
+ {n:"Oszlop",w:120,h:120,l:3000},{n:"Gerenda",w:120,h:160,l:4000},{n:"Szarufa",w:75,h:150,l:3500},
+ {n:"Léc",w:25,h:50,l:4000},{n:"Deszka",w:24,h:150,l:4000},{n:"Könyökfa",w:100,h:100,l:800}
+];
+let uid=()=>Math.random().toString(36).slice(2,9);
+function example(){return{
+  name:"Előtető",xs:"cm",len:"m",waste:10,example:true,prices:{fenyo:160000},
+  items:[
+   {id:uid(),k:"beam",n:"Oszlop",m:"fenyo",w:120,h:120,l:2600,q:4},
+   {id:uid(),k:"beam",n:"Koszorúgerenda",m:"fenyo",w:120,h:160,l:4200,q:2},
+   {id:uid(),k:"beam",n:"Szarufa",m:"fenyo",w:75,h:150,l:3200,q:7},
+   {id:uid(),k:"beam",n:"Könyökfa",m:"fenyo",w:100,h:100,l:800,q:8},
+   {id:uid(),k:"beam",n:"Tetőléc",m:"fenyo",w:30,h:50,l:4200,q:10}
+  ]};}
+function defaults(){return{
+  tab:"proj",
+  calc:{shape:"box",unit:"mm",mat:"pla",qty:1,custom:1000,
+    dims:{box:{a:40,b:20,L:60},cyl:{d:20,L:50},tube:{D:30,t:2,L:100},plate:{a:100,b:60,t:3},vol:{v:25000,vu:"mm3",area:""}},
+    pr:{infill:20,wall:1.2,dia:1.75,spoolg:1000,price:7000}},
+  proj:example()};}
+
+let S=defaults();
+const LSKEY="anyagkalkulator-v1";
+function merge(base,o){if(!o||typeof o!=="object")return base;for(const k in o){if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k])&&base[k]&&typeof base[k]==="object")merge(base[k],o[k]);else base[k]=o[k];}return base;}
+try{const raw=localStorage.getItem(LSKEY);if(raw)S=merge(defaults(),JSON.parse(raw));}catch(e){}
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const num=v=>{if(typeof v==="number")return v;const x=parseFloat(String(v??"").replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0;};
+const nf=(n,d=2)=>new Intl.NumberFormat("hu-HU",{maximumFractionDigits:d,minimumFractionDigits:0}).format(n);
+const nfx=(n,d)=>new Intl.NumberFormat("hu-HU",{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
+const show=(v,d=3)=>v===""||v==null?"":nf(+v,d);
+const rho=id=>id==="custom"?num(S.calc.custom):(MAT[id]?MAT[id].r:0);
+function massTxt(kg){return kg<1?nf(kg*1000,kg*1000<10?2:1)+" g":kg<1000?nf(kg,2)+" kg":nf(kg/1000,3)+" t";}
+function volTxt(mm3){if(mm3<1e6)return nf(mm3/1e3,2)+" cm³";if(mm3<1e8)return nf(mm3/1e6,3)+" liter";return nf(mm3/1e9,4)+" m³";}
+function ft(n){return nf(Math.round(n),0)+" Ft";}
+function matOptions(sel,includeCustom=true){const groups={};MATS.forEach(m=>{if(!includeCustom&&m.id==="custom")return;(groups[m.g]=groups[m.g]||[]).push(m)});
+  return Object.entries(groups).map(([g,ms])=>`<optgroup label="${g}">`+ms.map(m=>`<option value="${m.id}"${m.id===sel?" selected":""}>${m.n}${m.r?` · ${nf(m.r,0)} kg/m³`:""}</option>`).join("")+"</optgroup>").join("");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// ---------- tabs ----------
+function setTab(t){S.tab=t;$("tab-part").setAttribute("aria-selected",t==="part");$("tab-proj").setAttribute("aria-selected",t==="proj");
+  $("view-part").hidden=t!=="part";$("view-proj").hidden=t!=="proj";}
+$("tab-part").onclick=()=>{setTab("part");save();};
+$("tab-proj").onclick=()=>{setTab("proj");save();};
+
+// ---------- ALKATRÉSZ ----------
+function geom(){const c=S.calc,u=UNIT[c.unit]||1,d=c.dims[c.shape];const g=k=>num(d[k])*u;let V=0,A=0;
+  switch(c.shape){
+   case"box":case"plate":{const a=g("a"),b=g("b"),L=c.shape==="box"?g("L"):g("t");V=a*b*L;A=2*(a*b+a*L+b*L);break;}
+   case"cyl":{const r=g("d")/2,L=g("L");V=Math.PI*r*r*L;A=2*Math.PI*r*r+2*Math.PI*r*L;break;}
+   case"tube":{const R=g("D")/2,r=Math.max(0,R-g("t")),L=g("L");V=Math.PI*(R*R-r*r)*L;A=2*Math.PI*(R+r)*L+2*Math.PI*(R*R-r*r);break;}
+   case"vol":{V=num(d.v)*(VUNIT[d.vu]||1);A=num(d.area)>0?num(d.area):6*Math.pow(V,2/3);break;}
+  }return{V:Math.max(0,V),A:Math.max(0,A)};}
+function renderShape(){const c=S.calc;
+  $("shapes").innerHTML=SHAPES.map(s=>`<button type="button" data-s="${s.id}" aria-pressed="${s.id===c.shape}">${s.n}</button>`).join("");
+  const sh=SHAPES.find(s=>s.id===c.shape),d=c.dims[c.shape];
+  if(c.shape==="vol"){
+    $("unitrow").innerHTML="";
+    $("dims").innerHTML=`<label class="f">Térfogat<input id="d-v" class="num" inputmode="decimal" value="${show(d.v,6)}"></label>
+      <label class="f">Mértékegység<select id="d-vu">${Object.keys(VUNIT).map(k=>`<option value="${k}"${k===d.vu?" selected":""}>${{mm3:"mm³",cm3:"cm³",l:"liter",m3:"m³"}[k]}</option>`).join("")}</select></label>
+      <label class="f">Felület mm² (nem kötelező)<input id="d-area" class="num" inputmode="decimal" value="${show(d.area,2)}" placeholder="3D nyomtatáshoz"></label>`;
+    $("shapehint").innerHTML=`FreeCAD-ben jelöld ki az alkatrészt, és a Python konzolba (Nézet → Panelek → Python konzol) írd be: <code>Gui.Selection.getSelection()[0].Shape.Volume</code>. Az eredmény mm³-ben van. A felülethez ugyanígy: <code>…Shape.Area</code>.`;
+  }else{
+    $("unitrow").innerHTML=`<label class="f">Mértékegység<select id="cunit">${Object.keys(UNIT).map(k=>`<option${k===c.unit?" selected":""}>${k}</option>`).join("")}</select></label>`;
+    $("dims").innerHTML=sh.f.map(([k,l])=>`<label class="f">${l}<input id="d-${k}" data-k="${k}" class="num dim" inputmode="decimal" value="${show(d[k],4)}"></label>`).join("");
+    $("shapehint").textContent=c.shape==="tube"?"A cső térfogata a falanyagé, a belső üreg nélkül.":"";
+  }
+}
+$("shapes").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;S.calc.shape=b.dataset.s;renderShape();calc();save();});
+$("view-part").addEventListener("input",e=>{const t=e.target,c=S.calc;
+  if(t.classList.contains("dim"))c.dims[c.shape][t.dataset.k]=num(t.value);
+  else if(t.id==="d-v")c.dims.vol.v=num(t.value);
+  else if(t.id==="d-area")c.dims.vol.area=t.value.trim()===""?"":num(t.value);
+  else if(t.id==="custom")c.custom=num(t.value);
+  else if(t.id==="qty")c.qty=Math.max(1,Math.round(num(t.value))||1);
+  else if(t.id.startsWith("p-"))c.pr[t.id.slice(2)]=num(t.value);
+  else return;calc();save();});
+$("view-part").addEventListener("change",e=>{const t=e.target,c=S.calc;
+  if(t.id==="cunit"){c.unit=t.value;}
+  else if(t.id==="d-vu"){c.dims.vol.vu=t.value;}
+  else if(t.id==="mat"){c.mat=t.value;$("customwrap").hidden=c.mat!=="custom";}
+  else return;calc();save();});
+
+function calc(){const c=S.calc,{V,A}=geom(),q=c.qty||1,r=rho(c.mat),m=MAT[c.mat];
+  const kg=V*1e-9*r;
+  $("res").innerHTML=`<div><dt>Térfogat (1 db)</dt><dd>${volTxt(V)}</dd></div>
+   <div><dt>Térfogat m³-ben</dt><dd>${nf(V/1e9,6)} m³</dd></div>
+   <div class="big"><dt>Tömeg (1 db, tömör)</dt><dd>${massTxt(kg)}</dd></div>
+   ${q>1?`<div><dt>${q} db összesen</dt><dd>${massTxt(kg*q)}</dd></div>`:""}
+   <div><dt>Sűrűség</dt><dd>${nf(r,0)} kg/m³</dd></div>`;
+  const isPrint=m&&m.p;$("print").hidden=!isPrint;
+  if(isPrint){const p=c.pr,w=Math.max(0,num(p.wall)),inf=Math.min(100,Math.max(0,num(p.infill)));
+    const shell=Math.min(V,A*w),pv=shell+(V-shell)*inf/100;
+    const g=pv/1000*r/1000, cs=Math.PI*Math.pow(num(p.dia)/2,2), meters=cs>0?pv/cs/1000:0;
+    const cost=num(p.spoolg)>0?g/num(p.spoolg)*num(p.price):0;
+    $("pres").innerHTML=`<div class="big"><dt>Nyomtatott tömeg (1 db)</dt><dd>${nf(g,1)} g</dd></div>
+     <div><dt>Szál hossza</dt><dd>${nf(meters,2)} m</dd></div>
+     <div><dt>Anyagköltség</dt><dd>${ft(cost)}</dd></div>
+     ${q>1?`<div><dt>${q} db összesen</dt><dd>${nf(g*q,0)} g · ${nf(meters*q,1)} m · ${ft(cost*q)}</dd></div>`:""}`;}
+}
+function fillPart(){const c=S.calc;$("mat").innerHTML=matOptions(c.mat);$("customwrap").hidden=c.mat!=="custom";
+  $("custom").value=show(c.custom,0);$("qty").value=c.qty;
+  ["infill","wall","dia","spoolg","price"].forEach(k=>$("p-"+k).value=show(c.pr[k],3));
+  renderShape();calc();}
+$("addbtn").onclick=()=>{const c=S.calc,u=UNIT[c.unit]||1,d=c.dims[c.shape],sh=SHAPES.find(s=>s.id===c.shape);
+  const name=$("addname").value.trim()||sh.n;let it;
+  if(c.shape==="box")it={k:"beam",w:num(d.a)*u,h:num(d.b)*u,l:num(d.L)*u};
+  else if(c.shape==="plate")it={k:"beam",w:num(d.t)*u,h:num(d.b)*u,l:num(d.a)*u};
+  else{const g=geom();const desc=c.shape==="vol"?"Kész térfogat":c.shape==="cyl"?`Henger Ø${nf(num(d.d),2)} × ${nf(num(d.L),2)} ${c.unit}`:`Cső Ø${nf(num(d.D),2)}/${nf(num(d.t),2)} × ${nf(num(d.L),2)} ${c.unit}`;it={k:"vol",v:g.V,desc};}
+  Object.assign(it,{id:uid(),n:name,m:c.mat==="custom"?"fenyo":c.mat,q:c.qty||1});
+  if(S.proj.example){S.proj.items=[];S.proj.example=false;}
+  S.proj.items.push(it);renderProj();save();
+  $("addname").value="";$("addtoast").textContent=`„${name}” bekerült a projektbe (${S.proj.items.length} tétel).`;
+};
+
+// ---------- PROJEKT ----------
+const P=()=>S.proj;
+function itemVol(it){return it.k==="beam"?num(it.w)*num(it.h)*num(it.l)*num(it.q)/1e9:num(it.v)*num(it.q)/1e9;}
+function renderProj(){const p=P(),xu=UNIT[p.xs],lu=UNIT[p.len];
+  $("pname").value=p.name||"";$("xsunit").value=p.xs;$("lenunit").value=p.len;$("waste").value=show(p.waste,1);
+  $("examplebar").hidden=!p.example;
+  $("items").innerHTML=p.items.length?p.items.map(it=>`<div class="item" data-id="${it.id}">
+    <label class="f c-name">Megnevezés<input data-f="n" value="${esc(it.n)}" list="names"></label>
+    <label class="f c-mat">Anyag<select data-f="m">${matOptions(it.m,false)}</select></label>
+    ${it.k==="beam"?`<label class="f c-w">Szél. (${p.xs})<input class="num" data-f="w" inputmode="decimal" value="${show(it.w/xu,3)}"></label>
+    <label class="f c-h">Mag. (${p.xs})<input class="num" data-f="h" inputmode="decimal" value="${show(it.h/xu,3)}"></label>
+    <label class="f c-l">Hossz (${p.len})<input class="num" data-f="l" inputmode="decimal" value="${show(it.l/lu,4)}"></label>`
+    :`<div class="fixed">${esc(it.desc||"Kész térfogat")}: ${volTxt(num(it.v))} / db</div>`}
+    <label class="f c-q">Darab<input class="num" data-f="q" inputmode="numeric" value="${it.q}"></label>
+    <div class="vol"><small>térfogat</small><span data-vol>${nfx(itemVol(it),3)} m³</span></div>
+    <button class="del" data-del aria-label="${esc(it.n)} törlése">×</button></div>`).join("")
+    :`<p class="hint" style="padding:10px 0">Még nincs tétel. Adj hozzá egyet az alábbi gombokkal, vagy az Alkatrész fülön.</p>`;
+  $("quick").innerHTML=QUICK.map((q,i)=>`<button class="btn small ghost" data-q="${i}">+ ${q.n}</button>`).join("")+`<button class="btn small ghost" data-q="x">+ Egyéb</button>`;
+  totals();}
+$("items").addEventListener("input",e=>{const t=e.target,row=t.closest(".item");if(!row||!t.dataset.f)return;
+  const it=P().items.find(i=>i.id===row.dataset.id),f=t.dataset.f,p=P();if(!it)return;
+  if(f==="n")it.n=t.value;else if(f==="q")it.q=Math.max(0,Math.round(num(t.value)));
+  else if(f==="w"||f==="h")it[f]=num(t.value)*UNIT[p.xs];else if(f==="l")it.l=num(t.value)*UNIT[p.len];
+  p.example=false;$("examplebar").hidden=true;
+  row.querySelector("[data-vol]").textContent=nfx(itemVol(it),3)+" m³";totals();save();});
+$("items").addEventListener("change",e=>{const t=e.target;if(t.dataset.f!=="m")return;const it=P().items.find(i=>i.id===t.closest(".item").dataset.id);if(it){it.m=t.value;totals();save();}});
+$("items").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const id=b.closest(".item").dataset.id;P().items=P().items.filter(i=>i.id!==id);renderProj();save();});
+$("quick").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const p=P();
+  if(p.example){p.items=[];p.example=false;}
+  const q=b.dataset.q==="x"?{n:"",w:50,h:100,l:3000}:QUICK[+b.dataset.q];
+  const last=[...p.items].reverse().find(i=>i.k==="beam");
+  p.items.push({id:uid(),k:"beam",n:q.n,m:last?last.m:"fenyo",w:q.w,h:q.h,l:q.l,q:1});renderProj();save();
+  const rows=$("items").querySelectorAll(".item");const inp=rows[rows.length-1]?.querySelector(q.n?'[data-f="q"]':'[data-f="n"]');if(inp){inp.focus();inp.select&&inp.select();}});
+$("pname").addEventListener("input",e=>{P().name=e.target.value;save();});
+$("xsunit").addEventListener("change",e=>{P().xs=e.target.value;renderProj();save();});
+$("lenunit").addEventListener("change",e=>{P().len=e.target.value;renderProj();save();});
+$("waste").addEventListener("input",e=>{P().waste=Math.max(0,num(e.target.value));totals();save();});
+$("clearex").onclick=()=>{P().items=[];P().example=false;renderProj();save();};
+$("bymat").addEventListener("input",e=>{const t=e.target;if(!t.dataset.price)return;P().prices[t.dataset.price]=num(t.value);totals(true);save();});
+
+function totals(skipTable){const p=P(),wf=1+num(p.waste)/100,by={};let net=0,kg=0,cost=0,anyPrice=false;
+  p.items.forEach(it=>{const v=itemVol(it);net+=v;const r=MAT[it.m]?MAT[it.m].r:0;kg+=v*r;(by[it.m]=by[it.m]||{v:0,kg:0}).v+=v;by[it.m].kg+=v*r;});
+  Object.entries(by).forEach(([m,o])=>{const pr=num(p.prices[m]);o.cost=o.v*wf*pr;cost+=o.cost;if(pr>0)anyPrice=true;});
+  $("totals").innerHTML=`<div class="tot"><span>Nettó térfogat</span><b>${nfx(net,3)} m³</b></div>
+   <div class="tot hi"><span>Vásárlandó (+${nf(num(p.waste),1)}%)</span><b>${nfx(net*wf,3)} m³</b></div>
+   <div class="tot"><span>Szerkezet tömege</span><b>${massTxt(kg)}</b></div>
+   <div class="tot"><span>Becsült anyagköltség</span><b>${anyPrice?ft(cost):"–"}</b></div>`;
+  if(!skipTable){$("bymat").innerHTML=Object.keys(by).length?Object.entries(by).map(([m,o])=>`<tr><td>${esc(MAT[m]?MAT[m].n:m)}</td><td class="n">${nfx(o.v,3)}</td><td class="n">${nfx(o.v*wf,3)}</td><td class="n">${massTxt(o.kg)}</td>
+     <td class="n"><input class="num" data-price="${m}" inputmode="decimal" value="${show(p.prices[m],0)}" placeholder="0" aria-label="${esc(MAT[m]?MAT[m].n:m)} ára Ft/m³"></td><td class="n" data-cost="${m}">${o.cost?ft(o.cost):"–"}</td></tr>`).join("")
+     :`<tr><td colspan="6" class="hint">Nincs még tétel.</td></tr>`;}
+  else Object.entries(by).forEach(([m,o])=>{const c=document.querySelector(`[data-cost="${m}"]`);if(c)c.textContent=o.cost?ft(o.cost):"–";});
+  // cut list
+  const xu=UNIT[p.xs],lu=UNIT[p.len],groups={};
+  p.items.filter(i=>i.k==="beam"&&num(i.q)>0).forEach(i=>{const key=i.m+"|"+num(i.w)+"|"+num(i.h);const g=groups[key]=groups[key]||{m:i.m,w:num(i.w),h:num(i.h),names:new Set(),lens:{},tot:0,pcs:0};
+    g.names.add(i.n||"tétel");g.lens[num(i.l)]=(g.lens[num(i.l)]||0)+num(i.q);g.tot+=num(i.l)*num(i.q);g.pcs+=num(i.q);});
+  const gs=Object.values(groups);
+  $("cut").innerHTML=gs.length?gs.map(g=>`<li><div><b>${nf(g.w/xu,2)} × ${nf(g.h/xu,2)} ${p.xs}</b> · ${esc(MAT[g.m]?MAT[g.m].n:g.m)}<br><span>${esc([...g.names].join(", "))}: ${Object.entries(g.lens).map(([l,c])=>`${c} db × ${nf(l/lu,3)} ${p.len}`).join(", ")}</span></div>
+     <em>${nf(g.tot/1000,2)} folyóméter</em></li>`).join("")
+     :`<li><span>A gerenda jellegű tételek itt jelennek meg keresztmetszet szerint csoportosítva.</span></li>`;
+}
+
+// reset with inline confirm
+function resetUI(){$("resetwrap").innerHTML=`<button class="btn small danger" id="resetbtn">Projekt törlése</button>`;$("resetbtn").onclick=askReset;}
+function askReset(){$("resetwrap").innerHTML=`<span class="confirm">Biztosan törlöd az összes tételt? <button class="btn small danger" id="rs-yes">Igen, törlöm</button><button class="btn small ghost" id="rs-no">Mégse</button></span>`;
+  $("rs-yes").onclick=()=>{const p=P();p.items=[];p.example=false;renderProj();resetUI();save();};$("rs-no").onclick=resetUI;}
+$("resetbtn").onclick=askReset;
+
+// ---------- mentés ----------
+let ref=null,saveTimer=null,writing=false,pending=false,userActed=false;
+function status(t){$("savestatus").textContent=t;}
+function save(){userActed=true;try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}
+  if(!ref){status("Mentve ebben a böngészőben");return;}
+  clearTimeout(saveTimer);status("Mentés…");saveTimer=setTimeout(flush,900);}
+async function flush(){if(!ref)return;if(writing){pending=true;return;}writing=true;
+  try{await ref.set({json:JSON.stringify(S),v:1});status("Mentve a fiókodba, minden eszközön eléred");}
+  catch(e){status("Csak ebben a böngészőben mentve (a fiókba mentés nem sikerült)");}
+  writing=false;if(pending){pending=false;flush();}}
+function renderAll(){setTab(S.tab);fillPart();renderProj();}
+renderAll();status("Mentve ebben a böngészőben");
+
+(async()=>{try{if(!window.claude||!window.claude.use)return;
+  const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const r=db.doc("data/users/"+id+"/allapot");
+  const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
+  ref=r;
+  if(snap.exists){const d=snap.data();if(d&&d.json&&!userActed){S=merge(defaults(),JSON.parse(d.json));try{localStorage.setItem(LSKEY,d.json);}catch(e){}renderAll();}
+    status("Mentve a fiókodba, minden eszközön eléred");}
+  else{status("Mentve a fiókodba, minden eszközön eléred");if(userActed||localStorage.getItem(LSKEY))flush();}
+ }catch(e){}})();
+})();
+</script>
+<datalist id="names"><option value="Oszlop"><option value="Gerenda"><option value="Koszorúgerenda"><option value="Szelemen"><option value="Szarufa"><option value="Könyökfa"><option value="Tetőléc"><option value="Ellenléc"><option value="Deszka"><option value="Talpgerenda"></datalist>
+
+</body></html>
