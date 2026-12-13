@@ -1,0 +1,16 @@
+:root{--bg:#f7f5f1;--fg:#1f2328;--muted:#5f6670;--card:#fff;--line:#e4e0d8;--accent:#c2561a}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e8e6e3;--muted:#a3a9b1;--card:#1f2226;--line:#30343a;--accent:#f08a4b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}a{color:var(--accent)}
+.top{border-bottom:1px solid var(--line);background:var(--card)}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.brand{font-weight:700;text-decoration:none;color:var(--fg)}nav a{margin-left:16px;text-decoration:none}
+.hero{padding:40px 0 16px}.hero h1{margin:0;font-size:2.2rem}.hero p{color:var(--muted);margin:.3rem 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;padding:16px 0 40px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}.card img,.ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ph{display:grid;place-items:center;font-size:2.5rem;background:var(--line)}.card .body{padding:14px 16px}.card h2{margin:.1rem 0 .4rem;font-size:1.2rem}
+.meta{color:var(--muted);font-size:.85rem;margin:0}.tag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);margin:0 4px 4px 0;text-decoration:none;color:var(--muted)}
+.post{max-width:720px;margin:0 auto;padding:24px 0 48px}.post .cover{width:100%;border-radius:12px;margin-bottom:16px}.lead{font-size:1.15rem;color:var(--muted)}
+.post img{max-width:100%;border-radius:8px}pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);padding:12px;border-radius:8px}
+.files{list-style:none;padding:0}.files a{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-decoration:none;margin:4px 0}
+.foot{color:var(--muted);font-size:.85rem;padding:24px 16px 40px;border-top:1px solid var(--line)}
